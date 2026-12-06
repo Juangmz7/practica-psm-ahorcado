@@ -1,0 +1,26 @@
+# Java
+*.class
+*.jar
+out/
+bin/
+target/
+
+# IntelliJ / VS Code
+.idea/
+*.iml
+.vscode/
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Sistema
+.DS_Store
+Thumbs.db
