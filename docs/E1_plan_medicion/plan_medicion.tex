@@ -15,6 +15,7 @@
 \usepackage{titlesec}
 \usepackage{amsmath}
 \usepackage{caption}
+\usepackage{needspace}
 \usepackage{hyperref}
 
 \definecolor{azul}{RGB}{31,56,100}
@@ -39,6 +40,7 @@
 \setlength{\parindent}{0pt}
 \renewcommand{\arraystretch}{1.25}
 \setlist{nosep,leftmargin=1.5em}
+\setlist[itemize]{label=\textbullet}
 
 % Lista compacta para usar dentro de celdas de tabla
 \newlist{celda}{itemize}{1}
@@ -610,5 +612,358 @@ la publicación de las estadísticas del grupo el 21 de diciembre. \\
 Decisiones & Mantener o descartar la práctica introducida en la v1.1 y proponer la mejora
 para un hipotético tercer incremento. \\
 \end{ficha}
+
+% ---------------------------------------------------------------- 5
+\section{Procedimiento de recogida de datos}
+
+\subsection{Process Dashboard}
+
+\textbf{Estructura.} En Process Dashboard se crea un proyecto \emph{Ahorcado} con dos
+componentes PSP0.1: \emph{v1.0} y \emph{v1.1}. Cada incremento tiene así su propio plan,
+registro de tiempos, registro de defectos y resumen, y los datos de la v1.0 quedan como
+históricos para planificar la v1.1.
+
+\textbf{Planificación de cada incremento.}
+\begin{enumerate}
+  \item Revisar las issues del milestone y fijar el compromiso del incremento.
+  \item Estimar el tamaño en LOC nuevas y modificadas (MB-03). En la v1.0 se estima por
+  juicio propio a partir de las clases y métodos previstos; en la v1.1 se parte además del
+  tamaño real de la v1.0.
+  \item Estimar el esfuerzo total (MB-01). En la v1.0 por juicio propio; en la v1.1
+  dividiendo el tamaño estimado entre la productividad real de la v1.0 (MD-07) y
+  revisando el resultado.
+  \item Anotar ambas estimaciones en la columna \emph{Plan} del resumen antes de pasar a
+  Diseño. Una vez empezado el diseño la estimación no se modifica.
+\end{enumerate}
+
+\textbf{Durante el desarrollo.}
+\begin{itemize}
+  \item Antes de trabajar se selecciona la fase en la que se va a trabajar y se pone en
+  marcha el temporizador. Al cambiar de fase se cambia también en Process Dashboard, y en
+  cualquier interrupción se pausa el temporizador.
+  \item En el comentario de cada entrada del \emph{Time Log} se indica la issue en la que
+  se trabaja (por ejemplo, \texttt{\#3}).
+  \item Cada defecto se anota en el \emph{Defect Log} en el momento de encontrarlo, usando
+  el temporizador del propio formulario para medir el tiempo de corrección. La
+  descripción incluye la issue afectada y, si procede, la marca \texttt{[REG]}.
+  \item Si se olvida poner en marcha el temporizador, la entrada se añade a mano en cuanto
+  se detecta, indicando en el comentario que es una corrección manual. Si no hay forma
+  fiable de saber el tiempo, no se inventa: se anota la incidencia en el postmortem.
+\end{itemize}
+
+\textbf{Postmortem.}
+\begin{enumerate}
+  \item Contar el tamaño con el \emph{LOC Counter} (apartado~\ref{sec:producto}) y anotar
+  los valores reales de B, D, M, A, R y T.
+  \item Revisar que el \emph{Time Log} y el \emph{Defect Log} están completos y que cada
+  defecto tiene fase de inyección y de eliminación.
+  \item Rellenar la propuesta de mejora del proceso (PIP). En la v1.0 esta propuesta es la
+  base de la hipótesis de mejora.
+  \item Hacer la copia de seguridad de los datos y exportar el resumen del plan, el
+  \emph{Time Log} y el \emph{Defect Log}.
+\end{enumerate}
+
+\textbf{Respaldo.} Al cerrar cada incremento la copia de seguridad y las exportaciones se
+guardan en el repositorio, en \texttt{process-dashboard/v1.0/} y
+\texttt{process-dashboard/v1.1/}. No se sobrescriben: la de la v1.1 incluye también los
+datos de la v1.0, pero la de la v1.0 se conserva tal y como se entregó en E2.
+
+\subsection{GitHub}
+
+\textbf{Organización.} El repositorio tiene un milestone por entrega (E1 a E4) con su
+fecha límite, un Project asociado con los estados \emph{Todo}, \emph{In Progress} y
+\emph{Done}, y las issues de la tabla de unidades de trabajo con sus etiquetas.
+
+\textbf{Flujo de trabajo de cada issue.}
+\begin{enumerate}
+  \item Al empezar, se mueve la issue a \emph{In Progress} y se escribe en ella el
+  comentario \emph{Inicio}. Ese comentario es la marca de inicio (MB-17).
+  \item Los commits que se hacen mientras se trabaja en ella incluyen su número
+  (\texttt{\#n}) en el mensaje.
+  \item Cuando se cumplen los criterios de aceptación, el último commit lleva
+  \texttt{Closes \#n}, con lo que GitHub cierra la issue y registra la marca de cierre
+  (MB-18). La issue pasa a \emph{Done}.
+\end{enumerate}
+
+\textbf{Commits.} Se hacen commits pequeños y frecuentes, con mensajes en castellano que
+describen el cambio. No se reescribe el historial publicado (ni \emph{rebase} de commits
+subidos ni \emph{push} forzado), y no se modifican etiquetas ya publicadas.
+
+\textbf{Releases.} Al terminar cada incremento se crea una etiqueta anotada (\texttt{v1.0}
+o \texttt{v1.1}) sobre el último commit del incremento y se publica la release
+correspondiente con la lista de funcionalidades (issues incluidas) y las instrucciones de
+compilación y ejecución.
+
+\textbf{Extracción de datos.} Al cerrar cada incremento se extraen las marcas temporales
+con estos comandos y se guardan en \texttt{metricas/}:
+
+\begin{verbatim}
+gh issue list --state all --limit 100 \
+   --json number,title,labels,milestone,createdAt,closedAt > metricas/issues.json
+gh api "repos/{owner}/{repo}/issues/comments" > metricas/comentarios.json
+gh release view v1.0 --json tagName,publishedAt,url > metricas/release_v1.0.json
+git log --date=iso-strict --pretty=format:"%h;%ad;%s" > metricas/commits.csv
+\end{verbatim}
+
+\subsection{Medición del producto}
+\label{sec:producto}
+
+\begin{itemize}
+  \item \textbf{LOC:} \emph{LOC Counter} de Process Dashboard sobre
+  \texttt{src/main/java} y, por separado, sobre \texttt{src/test/java}. En la v1.0 sin
+  base; en la v1.1 comparando con el código de la etiqueta \texttt{v1.0}, que se obtiene
+  en una carpeta aparte con \texttt{git worktree} o \texttt{git archive}. El informe
+  generado se guarda en \texttt{metricas/v1.0/} o \texttt{metricas/v1.1/}.
+  \item \textbf{Clases, métodos, CC y WMC:} CK ejecutado sobre \texttt{src/main/java} del
+  código etiquetado, por ejemplo
+  \texttt{java -jar ck.jar src/main/java false 0 false metricas/v1.0/}. Se guardan los
+  ficheros CSV por clase y por método que genera. Se anota la versión de CK usada en la
+  v1.0 y se repite la misma en la v1.1.
+\end{itemize}
+
+\needspace{8\baselineskip}
+\subsection{Calendario de recogida}
+
+Todas las medidas las recojo yo mismo, como único desarrollador del proyecto.
+
+\begin{longtable}{L{4.6cm}L{4.4cm}L{6.0cm}}
+\toprule
+\textbf{Medidas} & \textbf{Momento} & \textbf{Fuente} \\
+\midrule
+\endhead
+MB-01, MB-03 & Fin de la planificación de cada incremento & Process Dashboard, resumen del plan. \\
+MB-02 & Continuo, mientras se trabaja & Process Dashboard, \emph{Time Log}. \\
+MB-08 a MB-12 & Continuo, al encontrar cada defecto & Process Dashboard, \emph{Defect Log}. \\
+MB-13 & Fase de Pruebas y antes de cada release & Informe de JUnit y lista de pruebas de aceptación. \\
+MB-14, MB-16 & Fin de la planificación y al cerrar el incremento & Milestone de GitHub. \\
+MB-15, MB-17, MB-18 & Al empezar y cerrar cada issue & Issues de GitHub (comentario \emph{Inicio} y fecha de cierre). \\
+MB-19, MB-20, MB-21 & Al publicar cada release & Git y GitHub Releases. \\
+MB-04 a MB-07 & Postmortem de cada incremento & \emph{LOC Counter} y CK sobre el código etiquetado. \\
+Medidas derivadas e indicadores & Postmortem de cada incremento y E4 & Hoja de cálculo a partir de los datos anteriores. \\
+\bottomrule
+\caption{Momento y fuente de cada grupo de medidas.}
+\end{longtable}
+
+\subsection{Almacenamiento y trazabilidad}
+
+Todos los datos se guardan en el repositorio:
+
+\begin{center}
+\begin{tabular}{L{4.5cm}L{10.6cm}}
+\toprule
+\textbf{Carpeta} & \textbf{Contenido} \\
+\midrule
+\texttt{docs/} & Este plan, el informe intermedio (E2) y el informe final (E4). \\
+\texttt{process-dashboard/} & Copias de seguridad y exportaciones de cada incremento. \\
+\texttt{metricas/} & Informes de LOC, CSV de CK, datos extraídos de GitHub y el archivo estructurado de E3. \\
+\texttt{src/} & Código fuente y pruebas. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La trazabilidad entre fuentes se basa en el número de issue: aparece en el comentario de
+las entradas del \emph{Time Log}, en la descripción de los defectos, en los mensajes de
+commit y en la descripción de la release. Así, para cada unidad de trabajo se puede
+relacionar el esfuerzo registrado, los defectos, los cambios en el código y la versión en
+la que se entregó.
+
+\subsection{Calidad de los datos}
+
+\begin{itemize}
+  \item Los tiempos y defectos se registran en el momento, no al final del día.
+  \item Al final de cada sesión de trabajo se comprueba que el \emph{Time Log} está
+  cerrado y que lo registrado cuadra con los commits de la sesión.
+  \item Un valor ausente se marca como ND o NA y nunca como cero. No se reconstruyen datos
+  sin evidencia.
+  \item Las incidencias de registro (olvidos, correcciones manuales) se documentan en el
+  postmortem y en el informe del incremento.
+  \item El archivo estructurado de E3 se rellena a partir de las exportaciones guardadas,
+  de forma que cualquier valor se pueda comprobar en Process Dashboard o en GitHub.
+\end{itemize}
+
+% ---------------------------------------------------------------- 6
+\section{Análisis e interpretación}
+
+\subsection{Momentos de análisis}
+
+\begin{itemize}
+  \item \textbf{Cierre de la v1.0 (E2):} cálculo de IND-01 a IND-11 para el primer
+  incremento, informe intermedio y formulación de la hipótesis de mejora.
+  \item \textbf{Cierre de la v1.1 (E3):} cálculo de los indicadores del segundo
+  incremento y preparación del archivo estructurado con las medidas base de ambos.
+  \item \textbf{Informe final (E4):} IND-12, contraste de la hipótesis y comparación con
+  las estadísticas del grupo.
+\end{itemize}
+
+\subsection{Resumen de indicadores y criterios}
+
+Los umbrales son referencias iniciales fijadas antes de tener datos. Se revisarán en E4 a
+la vista de las estadísticas del grupo, explicando el cambio si lo hay.
+
+\begin{longtable}{L{1.4cm}L{3.8cm}L{5.0cm}L{4.4cm}}
+\toprule
+\textbf{Ind.} & \textbf{Qué muestra} & \textbf{Criterio} & \textbf{Decisión posible} \\
+\midrule
+\endhead
+IND-01 & Desviación de la estimación de esfuerzo & $|e| \le 20$\,\% buena; 20 a 50\,\% mejorable; más de 50\,\% deficiente & Cambiar el método de estimación en la v1.1 \\
+IND-02 & Perfil de esfuerzo por fase & Diseño por debajo del 10\,\% con Compilación y Pruebas por encima del 35\,\% & Dedicar más tiempo al diseño \\
+IND-03 & Defectos por fase y densidad & Menos del 50\,\% eliminados antes de pruebas indica detección tardía & Añadir revisión antes de compilar \\
+IND-04 & Coste de corrección & Failure COQ por encima del 30\,\% & Prevención y revisión \\
+IND-05 & Regresión y pruebas & Objetivo: 0 regresiones y 100\,\% de pruebas superadas & Ampliar pruebas de regresión \\
+IND-06 & Tamaño y estructura & Más de 30 LOC por método & Dividir métodos largos \\
+IND-07 & Complejidad & CC por método mayor que 10 o WMC por clase mayor que 20 & Refactorizar \\
+IND-08 & Estimación de tamaño & Mismos umbrales que IND-01 & Mejorar la estimación por partes \\
+IND-09 & Cumplimiento del compromiso & 100\,\% esperado; menos del 80\,\% indica sobrecompromiso & Ajustar el compromiso \\
+IND-10 & Tiempo de ciclo & Unidades con más del doble de la mediana & Dividir unidades grandes \\
+IND-11 & Entrega & Release antes del cierre del milestone & Adelantar el cierre del incremento \\
+IND-12 & Evolución del proceso & Mejora del indicador de la hipótesis según lo fijado en E2 & Mantener o descartar la mejora \\
+\bottomrule
+\caption{Indicadores, criterios de interpretación y decisiones.}
+\end{longtable}
+
+\subsection{Hipótesis de mejora}
+
+La hipótesis se formula en E2, a partir del indicador de la v1.0 que peor resultado
+muestre, con la forma: \emph{si cambio X en mi proceso, entonces el indicador Y mejorará
+al menos Z en la v1.1}. Se fija antes de empezar la v1.1 qué indicador se usará, el valor
+de partida y la mejora mínima para considerarla apoyada. Algunas hipótesis posibles,
+según lo que salga en la v1.0:
+
+\begin{itemize}
+  \item Si dedico al menos un 15\,\% del esfuerzo a diseño (diagrama de clases y
+  pseudocódigo), disminuirán los defectos introducidos al codificar (IND-03).
+  \item Si reviso el código con una lista de comprobación propia antes de compilar,
+  aumentará el porcentaje de defectos eliminados antes de pruebas y bajará el Failure COQ
+  (IND-03, IND-04).
+  \item Si estimo la v1.1 a partir del tamaño y la productividad de la v1.0, el error
+  absoluto de estimación bajará del 20\,\% (IND-01).
+\end{itemize}
+
+\subsection{Comparación con el grupo}
+
+El profesorado publicará el 21 de diciembre las estadísticas anonimizadas del grupo
+(medias, medianas y dispersión por incremento). Para cada indicador comparable se indicará
+en qué posición quedan mis valores respecto a la mediana y al rango intercuartílico. Antes
+de sacar conclusiones se valorará si la comparación es válida: el estándar de conteo de
+LOC, el criterio para registrar defectos de compilación y el alcance implementado pueden
+ser distintos entre estudiantes. Una diferencia con el grupo se explica (cómo se midió y
+por qué puede diferir) y, si procede, se traduce en una acción concreta.
+
+% ---------------------------------------------------------------- 7
+\section{Limitaciones y riesgos de la medición}
+
+\begin{itemize}
+  \item \textbf{Muestra pequeña:} un proyecto y dos incrementos no permiten conclusiones
+  estadísticas; los resultados son orientativos.
+  \item \textbf{Incrementos distintos:} el segundo parte de un código existente y tiene
+  otros requisitos, por lo que las diferencias no se deben solo a la mejora aplicada.
+  \item \textbf{Efecto aprendizaje y efecto de la propia medición:} en el segundo
+  incremento conozco mejor el problema y las herramientas, y saber que me mido puede
+  cambiar mi forma de trabajar.
+  \item \textbf{Registro manual:} olvidar el temporizador o no anotar un defecto introduce
+  errores en los datos. Se mitiga con las reglas de calidad de datos del
+  apartado anterior.
+  \item \textbf{LOC como tamaño:} las LOC dependen del estilo de código y del lenguaje; no
+  miden funcionalidad ni productividad global.
+  \item \textbf{Releases frente a DORA:} sin despliegue en producción, las fechas de las
+  releases solo aproximan las métricas de entrega.
+\end{itemize}
+
+% ---------------------------------------------------------------- 8
+\section{Planificación temporal}
+
+\begin{longtable}{L{3.4cm}L{8.2cm}L{3.4cm}}
+\toprule
+\textbf{Fecha} & \textbf{Trabajo} & \textbf{Hito} \\
+\midrule
+\endhead
+30/11 a 06/12 & Configuración del repositorio, milestones, issues y Project; redacción del plan de medición (\#1). & E1, 06/12 23:55 \\
+07/12 a 15/12 & Incremento 1 con PSP0.1 (\#2 a \#5), release v1.0, exportación de Process Dashboard e informe intermedio con la hipótesis de mejora (\#6). & E2, 15/12 23:55 \\
+16/12 a 20/12 & Incremento 2 con PSP0.1 aplicando la hipótesis (\#7 a \#10), release v1.1 y archivo estructurado de medidas de ambos incrementos (\#11). & E3, 20/12 23:55 \\
+21/12 & Sesión presencial: análisis de los datos del grupo. & \\
+21/12 a 11/01 & Informe individual final (\#12). & E4 \\
+\bottomrule
+\caption{Calendario del proyecto.}
+\end{longtable}
+
+% ---------------------------------------------------------------- Anexo
+\newpage
+\appendix
+\section{Diccionario de medidas}
+\label{anexo:diccionario}
+
+Nivel según el catálogo del enunciado: M, medida mínima recomendada; C, condicionada a
+disponer de marcas temporales válidas; A, ampliación opcional. Método: O, objetivo
+(conteo o registro); S, subjetivo (juicio o estimación).
+
+\subsection*{Medidas base}
+
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{L{1.2cm}L{3.9cm}L{1.6cm}L{1.5cm}L{0.8cm}L{4.0cm}L{0.8cm}}
+\toprule
+\textbf{Id} & \textbf{Medida} & \textbf{Unidad} & \textbf{Escala} & \textbf{Mét.} & \textbf{Fuente} & \textbf{Niv.} \\
+\midrule
+\endhead
+MB-01 & Esfuerzo estimado del incremento & min & Razón & S & PD, resumen del plan & M \\
+MB-02 & Esfuerzo real por fase & min & Razón & O & PD, \emph{Time Log} & M \\
+MB-03 & Tamaño estimado N & LOC & Razón & S & PD, resumen del plan & M \\
+MB-04 & LOC por tipo (B, D, M, A, R, T) & LOC & Razón & O & PD, \emph{LOC Counter} & M \\
+MB-05 & Número de clases & clases & Razón & O & CK & A \\
+MB-06 & Número de métodos & métodos & Razón & O & CK & A \\
+MB-07 & Complejidad ciclomática por método & adim. & Razón & O & CK & A \\
+MB-08 & Defectos por fase de inyección & defectos & Razón & O & PD, \emph{Defect Log} & M \\
+MB-09 & Defectos por fase de eliminación & defectos & Razón & O & PD, \emph{Defect Log} & M \\
+MB-10 & Tiempo de corrección por defecto & min & Razón & O & PD, \emph{Defect Log} & A \\
+MB-11 & Tipo de defecto & código & Nominal & O & PD, \emph{Defect Log} & A \\
+MB-12 & Defectos de regresión & defectos & Razón & O & PD, \emph{Defect Log} ([REG]) & A \\
+MB-13 & Casos de prueba ejecutados y superados & casos & Razón & O & JUnit y lista de aceptación & A \\
+MB-14 & Unidades comprometidas & issues & Razón & O & Milestone de GitHub & M \\
+MB-15 & Unidades completadas & issues & Razón & O & Milestone de GitHub & M \\
+MB-16 & Unidades añadidas o retiradas tras el compromiso & issues & Razón & O & Milestone de GitHub & A \\
+MB-17 & Inicio de unidad & fecha-hora & Intervalo & O & Comentario \emph{Inicio} en la issue & C \\
+MB-18 & Cierre de unidad & fecha-hora & Intervalo & O & \texttt{closedAt} de la issue & C \\
+MB-19 & Fecha de commit & fecha-hora & Intervalo & O & Git & A \\
+MB-20 & Publicación de release y commit etiquetado & fecha-hora & Intervalo & O & GitHub Releases & A \\
+MB-21 & Detección y cierre de defectos tras release & fecha-hora & Intervalo & O & Issues \texttt{bug} & A \\
+\bottomrule
+\end{longtable}
+}
+
+\needspace{10\baselineskip}
+\subsection*{Medidas derivadas}
+
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{L{1.2cm}L{4.1cm}L{7.0cm}L{1.6cm}L{0.8cm}}
+\toprule
+\textbf{Id} & \textbf{Medida} & \textbf{Función de medición} & \textbf{Unidad} & \textbf{Niv.} \\
+\midrule
+\endhead
+MD-01 & Esfuerzo real total & $\sum$ MB-02 & min & M \\
+MD-02 & Esfuerzo por fase & $\text{MB-02}_f / \text{MD-01} \times 100$ & \% & M \\
+MD-03 & Error firmado de estimación de esfuerzo & $(\text{MD-01} - \text{MB-01}) / \text{MB-01} \times 100$ & \% & A \\
+MD-04 & Error absoluto de estimación de esfuerzo & $|\text{MD-03}|$ & \% & A \\
+MD-05 & LOC nuevas y modificadas & $A + M$ & LOC & M \\
+MD-06 & Error de estimación de tamaño & $(\text{MD-05} - \text{MB-03}) / \text{MB-03} \times 100$ & \% & A \\
+MD-07 & Productividad física & $\text{MD-05} / (\text{MD-01} / 60)$ & LOC/h & A \\
+MD-08 & Crecimiento del tamaño & $(T_{v1.1} - T_{v1.0}) / T_{v1.0} \times 100$ & \% & M \\
+MD-09 & Métodos por clase & $\text{MB-06} / \text{MB-05}$ & adim. & A \\
+MD-10 & LOC por método & $T / \text{MB-06}$ & LOC & A \\
+MD-11 & WMC por clase & $\sum$ MB-07 de los métodos de la clase & adim. & A \\
+MD-12 & Defectos totales & $\sum$ MB-08 & defectos & M \\
+MD-13 & Densidad de defectos & $\text{MD-12} / (\text{MD-05} / 1000)$ & def./ KLOC & A \\
+MD-14 & Defectos eliminados antes de pruebas & eliminados en Diseño, Codificación y Compilación $/ \text{MD-12} \times 100$ & \% & A \\
+MD-15 & Tiempo de corrección & $\sum \text{MB-10} / \text{MD-01} \times 100$ & \% & A \\
+MD-16 & Failure COQ & (Compilación $+$ Pruebas) $/ \text{MD-01} \times 100$ & \% & A \\
+MD-17 & Pruebas superadas & superadas $/$ ejecutadas $\times 100$ & \% & A \\
+MD-18 & Cumplimiento del compromiso & $\text{MB-15} / \text{MB-14} \times 100$ & \% & M \\
+MD-19 & Estabilidad del alcance & $\text{MB-16} / \text{MB-14} \times 100$ & \% & A \\
+MD-20 & Tiempo de ciclo & $\text{MB-18} - \text{MB-17}$ & h & C \\
+MD-21 & Tiempo de entrega de un cambio & $\text{MB-20} - \text{MB-19}$ & h & A \\
+MD-22 & Frecuencia de publicación & releases $/$ semanas del periodo & rel./sem. & A \\
+MD-23 & Variación entre incrementos & $(x_{v1.1} - x_{v1.0}) / x_{v1.0} \times 100$ & \% & M \\
+MD-24 & Tiempo de resolución de defecto tras release & cierre $-$ detección (MB-21) & h & A \\
+\bottomrule
+\end{longtable}
+}
 
 \end{document}
