@@ -25,6 +25,9 @@ trazabilidad del trabajo en este repositorio.
 
 Cada entrega tiene su milestone y las historias de usuario estan dadas de alta como issues.
 
+El plan de medicion (E1) esta en [docs/E1_plan_medicion/plan_medicion.pdf](docs/E1_plan_medicion/plan_medicion.pdf).
+El fuente LaTeX esta en la misma carpeta y se compila con `pdflatex plan_medicion.tex` (dos pasadas para el indice).
+
 ## Estructura
 
 ```
