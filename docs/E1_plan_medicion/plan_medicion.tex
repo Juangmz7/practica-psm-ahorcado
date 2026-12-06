@@ -1,0 +1,614 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.3cm,right=2.3cm,headheight=14pt]{geometry}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{hyperref}
+
+\definecolor{azul}{RGB}{31,56,100}
+\definecolor{verde}{RGB}{0,118,118}
+\definecolor{gris}{RGB}{235,240,243}
+
+\hypersetup{colorlinks=true,linkcolor=azul,urlcolor=verde,
+  pdftitle={Plan de medición PSM},pdfauthor={Juan Gómez Moreno}}
+
+\titleformat{\section}{\Large\bfseries\color{azul}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{verde}}{\thesubsection.}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{azul}}{\thesubsubsection.}{0.6em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}CMEPPS | Plan de medición PSM}
+\fancyhead[R]{\small\color{gray}Juan Gómez Moreno}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+\setlist{nosep,leftmargin=1.5em}
+
+% Lista compacta para usar dentro de celdas de tabla
+\newlist{celda}{itemize}{1}
+\setlist[celda]{label=\textbullet,leftmargin=1em,nosep,
+  before=\vspace{-0.6\baselineskip},after=\vspace{-0.4\baselineskip}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Ficha de una necesidad de información
+\newenvironment{ficha}
+  {\begin{longtable}{>{\columncolor{gris}\bfseries\raggedright\arraybackslash}p{3.4cm}L{12.1cm}}
+   \toprule}
+  {\bottomrule\end{longtable}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- Portada
+\begin{titlepage}
+\centering
+\vspace*{1cm}
+{\large\color{verde}\textbf{UNIVERSIDAD DE HUELVA}}\\[0.3em]
+{\color{gray}Grado en Ingeniería Informática}\\[0.2em]
+{\color{gray}Calidad, Medición y Evaluación de Procesos y Productos Software (CMEPPS)}\\[3cm]
+
+{\color{azul}\rule{\linewidth}{1pt}}\\[0.6cm]
+{\Huge\bfseries\color{azul} Plan de medición del software}\\[0.4cm]
+{\Large Práctica PSM y PSM-CID}\\[0.3cm]
+{\large Desarrollo iterativo del juego del ahorcado en Java}\\[0.4cm]
+{\color{azul}\rule{\linewidth}{1pt}}\\[3cm]
+
+\begin{tabular}{rl}
+\textbf{Autor:} & Juan Gómez Moreno \\
+\textbf{Entrega:} & E1, plan de medición \\
+\textbf{Curso:} & 2026/2027 \\
+\textbf{Fecha:} & 6 de diciembre de 2026 \\
+\textbf{Repositorio:} & \url{https://github.com/Juangmz7/practica-psm-ahorcado} \\
+\end{tabular}
+
+\vfill
+\begin{tabular}{llp{8cm}}
+\toprule
+\textbf{Versión} & \textbf{Fecha} & \textbf{Cambios} \\
+\midrule
+1.0 & 06/12/2026 & Primera versión del plan para la entrega E1. \\
+\bottomrule
+\end{tabular}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------- 1
+\section{Introducción}
+
+\subsection{Objetivo del plan}
+
+Este documento recoge el plan de medición que voy a aplicar durante el desarrollo
+individual de un juego del ahorcado en Java, realizado en dos incrementos (v1.0 y v1.1).
+El plan sigue el proceso de medición de la norma ISO/IEC 15939 y el enfoque de
+\emph{Practical Software and Systems Measurement} (PSM): se parte de unas necesidades de
+información, se formulan preguntas concretas sobre ellas y a partir de ahí se definen las
+medidas base, las medidas derivadas y los indicadores que permiten responderlas. Para el
+progreso y la entrega se usan además algunas medidas del marco PSM-CID (2021) para
+desarrollo iterativo continuo.
+
+Las preguntas de fondo que motivan la medición son tres: si soy productivo desarrollando
+software, si soy fiable (cuántos errores cometo y si eso tiene relación con el tiempo que
+dedico al análisis y al diseño) y cómo reparto el tiempo entre las fases del proceso. En
+los tres casos interesa compararme conmigo mismo entre incrementos y, al final, con las
+estadísticas anonimizadas del grupo.
+
+\subsection{Alcance}
+
+\begin{itemize}
+  \item \textbf{Proyecto:} juego del ahorcado por consola en Java, desarrollado de forma
+  individual entre el 7 y el 20 de diciembre de 2026.
+  \item \textbf{Proceso medido:} el proceso personal de desarrollo, con una plantilla
+  PSP0.1 de Process Dashboard por incremento.
+  \item \textbf{Producto medido:} el código fuente de las versiones v1.0 y v1.1 publicadas
+  como GitHub Releases.
+  \item \textbf{Fuera de alcance:} el tiempo dedicado a este plan y a los informes no se
+  mezcla con el de los incrementos (no forma parte de ninguna plantilla PSP0.1), y no se
+  mide ningún despliegue en producción porque no existe.
+\end{itemize}
+
+\subsection{Referencias}
+
+\begin{itemize}
+  \item ISO/IEC/IEEE 15939:2017. \emph{Systems and software engineering, Measurement process}.
+  \item PSM, NDIA e INCOSE (2021). \emph{Continuous Iterative Development Measurement
+  Framework}, v2.1.
+  \item Humphrey, W. S. \emph{PSP: A Self-Improvement Process for Software Engineers}.
+  Addison-Wesley, 2005.
+  \item Process Dashboard: \url{https://www.processdash.com/}
+  \item DORA, métricas de entrega de software: \url{https://dora.dev/guides/dora-metrics/}
+  \item Enunciado de la práctica PSM y PSM-CID, CMEPPS 2026/2027.
+\end{itemize}
+
+% ---------------------------------------------------------------- 2
+\section{Contexto del proyecto}
+
+\subsection{Producto}
+
+\textbf{Incremento 1 (v1.0).} Partida de un jugador contra el sistema. El programa elige
+una palabra de un conjunto predefinido, la muestra con guiones, permite introducir letras
+mostrando las acertadas en todas sus posiciones, registra los fallos dibujando el ahorcado
+hasta un máximo de seis y termina informando de la victoria o de la derrota.
+
+\textbf{Incremento 2 (v1.1).} A partir del código de la v1.0 se añade un modo de
+competición entre dos jugadores al mejor de cinco partidas, con alternancia de roles (un
+jugador propone la palabra sin que el otro la vea), acumulación de resultados, control
+para que repetir una letra no consuma intento y verificación de que lo de la v1.0 sigue
+funcionando (regresión). En este incremento se aplicará la hipótesis de mejora que salga
+del análisis de la v1.0.
+
+\subsection{Proceso de desarrollo}
+
+Cada incremento se desarrolla con el proceso PSP0.1, que añade al PSP0 la medida del
+tamaño en LOC, un estándar de codificación y la propuesta de mejora del proceso (PIP). Las
+fases que se registran en Process Dashboard son las de la tabla~\ref{tab:fases}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{L{3cm}L{12.3cm}}
+\toprule
+\textbf{Fase} & \textbf{Trabajo que incluye} \\
+\midrule
+Planificación & Lectura de los requisitos y de las issues del incremento, estimación del tamaño (LOC nuevas y modificadas) y del esfuerzo total. \\
+Diseño & Diseño de clases y responsabilidades, pseudocódigo de los algoritmos principales (selección de palabra, comprobación de letras, control de intentos). \\
+Codificación & Escritura del código Java y de las pruebas unitarias. \\
+Compilación & Construcción del proyecto y corrección de los errores que da el compilador. \\
+Pruebas & Ejecución de las pruebas unitarias y de las pruebas manuales de aceptación por consola, y corrección de los fallos encontrados. \\
+Postmortem & Recuento de LOC, clases y métodos, cierre de los registros, revisión de los datos y propuesta de mejora (PIP). \\
+\bottomrule
+\end{tabular}
+\caption{Fases PSP0.1 registradas en cada incremento.}
+\label{tab:fases}
+\end{table}
+
+\subsection{Herramientas}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{L{4cm}L{11.3cm}}
+\toprule
+\textbf{Herramienta} & \textbf{Uso en la medición} \\
+\midrule
+Process Dashboard & Plantilla PSP0.1 por incremento: plan, registro de tiempos (\emph{Time Log}), registro de defectos (\emph{Defect Log}), resumen del plan y PIP. Su contador de LOC (\emph{LOC Counter}) se usa para medir el tamaño. \\
+Git y GitHub & Historial de commits, issues como unidades de trabajo, milestones por entrega, Project para el estado de cada issue, etiquetas y releases. \\
+GitHub CLI (\texttt{gh}) & Extracción de las marcas temporales de issues, comentarios y releases en formato JSON. \\
+CK (analizador estático) & Recuento de clases, métodos y complejidad ciclomática de cada método. Se usará la misma versión y configuración en los dos incrementos. \\
+JDK 17, IntelliJ IDEA y JUnit 5 & Desarrollo, compilación y pruebas unitarias. \\
+\bottomrule
+\end{tabular}
+\caption{Herramientas y su papel en la medición.}
+\end{table}
+
+\subsection{Unidades de trabajo}
+
+Las unidades de trabajo son las issues del repositorio. Cada issue tiene asignado el
+milestone de la entrega en la que se compromete y una etiqueta según su tipo
+(\texttt{feature}, \texttt{task} o \texttt{bug}). El compromiso de cada incremento queda
+fijado por las issues asignadas a su milestone al terminar la fase de planificación.
+
+\begin{longtable}{L{1cm}L{10.4cm}L{1.6cm}L{1.6cm}}
+\toprule
+\textbf{Issue} & \textbf{Título} & \textbf{Tipo} & \textbf{Entrega} \\
+\midrule
+\endhead
+\#1 & Elaboración del plan de medición & task & E1 \\
+\#2 & Seleccionar una palabra y representarla mediante guiones & feature & E2 \\
+\#3 & Permitir la introducción de letras y mostrar las acertadas en todas sus posiciones & feature & E2 \\
+\#4 & Registrar errores y representar progresivamente el ahorcado & feature & E2 \\
+\#5 & Finalizar e informar de victoria o derrota & feature & E2 \\
+\#6 & Publicar release v1.0, exportar datos PSP e informe intermedio & task & E2 \\
+\#7 & Alternar los roles entre partidas sin mostrar la palabra al adversario & feature & E3 \\
+\#8 & Mantener las reglas y acumular resultados al mejor de cinco & feature & E3 \\
+\#9 & Impedir que la repetición de una letra consuma un intento & feature & E3 \\
+\#10 & Verificar que las funcionalidades de v1.0 siguen funcionando & bug & E3 \\
+\#11 & Publicar release v1.1 y entregar las mediciones de ambas iteraciones & task & E3 \\
+\#12 & Entrega del informe final individual & task & E4 \\
+\bottomrule
+\caption{Issues del proyecto y entrega a la que pertenecen.}
+\end{longtable}
+
+Para las medidas de progreso solo se cuentan las issues de tipo \texttt{feature} y
+\texttt{bug} de cada incremento (cuatro en v1.0 y cuatro en v1.1), que son las que
+corresponden a funcionalidad. Las de tipo \texttt{task} son de entrega y se siguen aparte.
+
+% ---------------------------------------------------------------- 3
+\section{Definiciones y convenciones de medida}
+
+Estas convenciones se aplican igual en los dos incrementos. Si alguna tuviera que
+cambiar, el cambio se anotará en el control de versiones de este documento y se explicará
+en el informe correspondiente.
+
+\subsection{Esfuerzo y duración}
+
+\begin{itemize}
+  \item \textbf{Esfuerzo:} minutos efectivos de trabajo registrados en el \emph{Time Log}
+  de Process Dashboard con el temporizador de la fase activa. Las interrupciones (llamadas,
+  descansos, consultas no relacionadas) se excluyen pausando el temporizador o anotándolas
+  en el campo de interrupción. Unidad: minutos.
+  \item \textbf{Duración:} tiempo de calendario transcurrido entre dos marcas temporales
+  (por ejemplo, entre el inicio y el cierre de una issue). Se expresa en horas de
+  calendario y nunca se calcula sumando minutos de esfuerzo.
+  \item \textbf{Esfuerzo estimado:} minutos totales previstos para el incremento,
+  anotados en la columna \emph{Plan} del resumen del plan antes de empezar el diseño.
+\end{itemize}
+
+\subsection{Tamaño del código}
+
+Se usa el estándar de conteo de LOC de PSP con estas reglas, que no cambiarán entre
+incrementos:
+
+\begin{itemize}
+  \item Se cuentan líneas físicas de código Java que no estén en blanco ni sean solo
+  comentario. Las llaves en línea propia cuentan como línea.
+  \item El código de producción (\texttt{src/main/java}) y el de pruebas
+  (\texttt{src/test/java}) se cuentan por separado. Las medidas de tamaño del producto se
+  refieren al código de producción; las LOC de pruebas se informan aparte.
+  \item El recuento lo hace el \emph{LOC Counter} de Process Dashboard. Para la v1.0 se
+  cuenta el código completo (base vacía). Para la v1.1 se compara con el código de la
+  etiqueta v1.0, que hace de base.
+\end{itemize}
+
+Tipos de LOC de PSP0.1 que se registran:
+
+\begin{center}
+\begin{tabular}{lL{11cm}}
+\toprule
+\textbf{Tipo} & \textbf{Definición} \\
+\midrule
+B (base) & LOC de la versión de partida (0 en v1.0, T de v1.0 en v1.1). \\
+D (eliminadas) & LOC de la base que se borran. \\
+M (modificadas) & LOC de la base que se cambian. \\
+A (añadidas) & LOC nuevas escritas en el incremento. \\
+R (reutilizadas) & LOC incorporadas sin cambios de fuera del proyecto (se espera 0). \\
+N (nuevas y modificadas) & $N = A + M$. \\
+T (total) & LOC de la versión final; se comprueba que $T = B - D + A + R$. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Las líneas añadidas y borradas que muestra \texttt{git diff} no se usan como tamaño del
+producto, porque dependen del formato de los cambios y no siguen este estándar.
+
+\subsection{Clases, métodos y complejidad}
+
+\begin{itemize}
+  \item \textbf{Clase:} cada clase, interfaz, \texttt{enum} o \texttt{record} declarado en
+  el código de producción, incluidas las anidadas.
+  \item \textbf{Método:} cada método o constructor declarado, incluido \texttt{main}. No
+  se cuentan las expresiones lambda.
+  \item \textbf{Complejidad ciclomática (CC):} número de caminos independientes de un
+  método, calculado por CK.
+  \item \textbf{WMC:} suma de las CC de los métodos de una clase. Es una medida opcional
+  que se incluye porque CK la da sin coste adicional.
+\end{itemize}
+
+\subsection{Defectos}
+
+Se considera defecto cualquier cosa que haya que cambiar en el diseño o en el código para
+que el programa sea correcto. Cada defecto se registra en el \emph{Defect Log} en el
+momento de encontrarlo, con su tipo, fase de inyección, fase de eliminación, tiempo de
+corrección y una descripción breve. Reglas:
+
+\begin{itemize}
+  \item Los errores que da el compilador al construir el proyecto son defectos. Las marcas
+  del IDE que se corrigen en el momento de escribir la línea se consideran parte de la
+  codificación y no se registran.
+  \item Un defecto que provoca otros se registra una vez, y los demás se registran aparte
+  solo si requieren una corrección distinta.
+  \item Un defecto encontrado en la v1.1 sobre funcionalidad que ya funcionaba en la v1.0
+  se marca como regresión empezando su descripción por \texttt{[REG]}.
+  \item Si un defecto aparece después de publicar una release, se abre además una issue
+  con etiqueta \texttt{bug} para conservar sus fechas de detección y cierre.
+\end{itemize}
+
+Se usa el estándar de tipos de defecto de PSP que trae Process Dashboard:
+
+\begin{center}
+\begin{tabular}{clL{10cm}}
+\toprule
+\textbf{Código} & \textbf{Tipo} & \textbf{Ejemplos} \\
+\midrule
+10 & Documentación & Comentarios, mensajes al usuario \\
+20 & Sintaxis & Erratas, puntuación, instrucciones mal formadas \\
+30 & Construcción & Configuración del proyecto, versiones, dependencias \\
+40 & Asignación & Declaraciones, nombres duplicados, ámbito, límites \\
+50 & Interfaz & Llamadas a métodos, parámetros, entrada y salida \\
+60 & Comprobación & Mensajes de error, validaciones de entrada \\
+70 & Datos & Estructura y contenido de los datos \\
+80 & Función & Lógica, bucles, recursividad, algoritmo \\
+90 & Sistema & Configuración, temporización, memoria \\
+100 & Entorno & Problemas del entorno de desarrollo o de las herramientas \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Marcas temporales}
+
+Todas las marcas temporales se toman de los registros de las herramientas (GitHub, Git,
+Process Dashboard) y se expresan en formato ISO 8601 con la zona horaria Europe/Madrid. Los
+intervalos se calculan siempre a partir de dos marcas registradas y nunca a partir de los
+minutos de esfuerzo. Las marcas que se usan son:
+
+\begin{itemize}
+  \item \textbf{Inicio de una issue:} fecha del comentario \emph{Inicio} que escribo en la
+  issue al pasarla a \emph{In Progress} en el Project. Como comprobación se usa la fecha del
+  primer commit que la referencia.
+  \item \textbf{Cierre de una issue:} fecha de cierre registrada por GitHub
+  (\texttt{closedAt}), una vez verificados sus criterios de aceptación.
+  \item \textbf{Commit:} fecha de \emph{commit} de Git.
+  \item \textbf{Release:} fecha de publicación de la release en GitHub
+  (\texttt{publishedAt}) y fecha del commit etiquetado.
+\end{itemize}
+
+\subsection{Datos no disponibles}
+
+Un valor que falta no es un cero. Mientras no se publique la plantilla oficial de E3 se
+usan estas marcas, que se adaptarán a las convenciones de la plantilla cuando esté
+disponible:
+
+\begin{itemize}
+  \item \textbf{NA (no aplica):} la medida no tiene sentido en ese caso (por ejemplo, LOC
+  base de la v1.0 o tiempo de restauración tras un fallo en producción).
+  \item \textbf{ND (no disponible):} la medida aplica pero no se registró o no hay
+  evidencia fiable. No se reconstruye después.
+\end{itemize}
+
+% ---------------------------------------------------------------- 4
+\section{Necesidades de información y modelo de medición}
+
+Se definen cinco necesidades de información. Las cuatro primeras son las que pide el
+enunciado; la quinta sirve para comparar los dos incrementos y contrastar la hipótesis de
+mejora.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{L{1.2cm}L{4.4cm}L{4.2cm}L{4.6cm}}
+\toprule
+\textbf{Id} & \textbf{Necesidad} & \textbf{Categoría PSM} & \textbf{Indicadores} \\
+\midrule
+NI-1 & Esfuerzo y precisión de la estimación & Planificación y progreso; recursos y costes & IND-01, IND-02 \\
+NI-2 & Defectos y calidad & Calidad del producto & IND-03, IND-04, IND-05 \\
+NI-3 & Tamaño y complejidad estructural & Tamaño y estabilidad & IND-06, IND-07, IND-08 \\
+NI-4 & Progreso y entrega & Planificación y progreso; efectividad tecnológica & IND-09, IND-10, IND-11 \\
+NI-5 & Evolución del proceso & Desempeño del proceso & IND-12 \\
+\bottomrule
+\end{tabular}
+\caption{Resumen de las necesidades de información.}
+\end{table}
+
+Los identificadores MB-xx corresponden a medidas base y MD-xx a medidas derivadas. Todas
+están definidas con su unidad, escala, método y fuente en el diccionario del
+anexo~\ref{anexo:diccionario}.
+
+% ---------------------------------------- NI-1
+\subsection{NI-1. Esfuerzo y precisión de la estimación}
+
+\begin{ficha}
+Necesidad & Conocer cuánto esfuerzo requiere cada incremento, cómo se reparte entre las
+fases y en qué medida acierto al estimarlo, para planificar mejor el siguiente. \\
+Preguntas & \begin{celda}
+  \item ¿Cuántos minutos de trabajo efectivo ha requerido cada incremento?
+  \item ¿Qué porcentaje del esfuerzo dedico a cada fase?
+  \item ¿Cuánto se desvía el esfuerzo real del estimado, y en qué sentido?
+  \item ¿Mejora la estimación de la v1.1 al usar los datos de la v1.0?
+\end{celda} \\
+Entidades y atributos & Incremento (esfuerzo estimado, esfuerzo real); fase PSP
+(esfuerzo real). \\
+Medidas base & MB-01 esfuerzo estimado del incremento (min); MB-02 esfuerzo real por fase
+(min). \\
+Medidas derivadas & MD-01 esfuerzo real total $=\sum$ MB-02 \newline
+MD-02 porcentaje de esfuerzo por fase $= \text{MB-02}_{f} / \text{MD-01} \times 100$ \newline
+MD-03 error firmado de estimación $= (\text{MD-01} - \text{MB-01}) / \text{MB-01} \times 100$ \newline
+MD-04 error absoluto de estimación $= |\text{MD-03}|$ \newline
+MD-07 productividad física $= \text{MD-05} / (\text{MD-01}/60)$ (LOC N/h), solo como
+apoyo a la estimación \\
+Indicadores & \textbf{IND-01} Desviación de la estimación de esfuerzo: barras de esfuerzo
+estimado frente a real por incremento, con el error firmado.\newline
+\textbf{IND-02} Perfil de esfuerzo por fase: barras apiladas con el porcentaje de cada
+fase en v1.0 y v1.1. \\
+Criterios de interpretación & IND-01: un error positivo indica subestimación y uno
+negativo sobreestimación. Como referencia inicial, $|e| \le 20$\,\% se considera una
+buena estimación, entre 20 y 50\,\% mejorable y por encima de 50\,\% deficiente. Al no
+tener datos históricos, en la v1.0 se espera un error alto.\newline
+IND-02: si Diseño queda por debajo del 10\,\% y Compilación más Pruebas superan el
+35\,\%, es una señal de que falta diseño previo y se está corrigiendo después. \\
+Fuente & Process Dashboard (resumen del plan y \emph{Time Log}). \\
+Periodicidad & Esfuerzo real: continuo, al trabajar. Estimación: al final de la
+planificación de cada incremento. Cálculo de indicadores: en el postmortem. \\
+Decisiones & Ajustar la estimación de la v1.1 con la productividad y el reparto por fases
+de la v1.0; redistribuir tiempo hacia diseño si IND-02 lo indica. \\
+\end{ficha}
+
+% ---------------------------------------- NI-2
+\subsection{NI-2. Defectos y calidad}
+
+\begin{ficha}
+Necesidad & Saber cuántos defectos introduzco, en qué fase los introduzco y los elimino,
+cuánto me cuesta corregirlos y si la v1.1 rompe algo de la v1.0. \\
+Preguntas & \begin{celda}
+  \item ¿Cuántos defectos introduzco por incremento y en qué fase?
+  \item ¿En qué fase los encuentro y cuántos llegan a pruebas?
+  \item ¿Qué parte del esfuerzo se va en corregir defectos?
+  \item ¿Hay relación entre el tiempo de diseño y los defectos introducidos al codificar?
+  \item ¿Aparecen regresiones al ampliar el programa?
+\end{celda} \\
+Entidades y atributos & Defecto (tipo, fase de inyección, fase de eliminación, tiempo de
+corrección); caso de prueba (resultado). \\
+Medidas base & MB-08 defectos por fase de inyección; MB-09 defectos por fase de
+eliminación; MB-10 tiempo de corrección por defecto (min); MB-11 tipo de defecto; MB-12
+defectos de regresión; MB-13 casos de prueba ejecutados y superados; MB-21 fechas de
+detección y cierre de defectos posteriores a una release. \\
+Medidas derivadas & MD-12 defectos totales $= \sum$ MB-08 \newline
+MD-13 densidad de defectos $= \text{MD-12} / (\text{MD-05} / 1000)$ (defectos/KLOC) \newline
+MD-14 defectos eliminados antes de pruebas $=$ defectos eliminados en Diseño,
+Codificación y Compilación $/ \text{MD-12} \times 100$ \newline
+MD-15 porcentaje de tiempo de corrección $= \sum \text{MB-10} / \text{MD-01} \times 100$ \newline
+MD-16 Failure COQ $=$ (esfuerzo en Compilación $+$ Pruebas) $/ \text{MD-01} \times 100$ \newline
+MD-17 tasa de pruebas superadas $=$ superadas $/$ ejecutadas $\times 100$ \newline
+MD-24 tiempo de resolución de un defecto posterior a release $=$ cierre $-$ detección (h) \\
+Indicadores & \textbf{IND-03} Perfil de defectos: matriz de defectos por fase de
+inyección y eliminación, con la densidad de defectos de cada incremento.\newline
+\textbf{IND-04} Coste de corrección: porcentaje de tiempo de corrección y Failure COQ por
+incremento.\newline
+\textbf{IND-05} Regresión y pruebas: número de regresiones y tasa de pruebas superadas en
+la versión publicada. \\
+Criterios de interpretación & IND-03: lo esperable es que la mayoría de defectos se
+introduzcan al codificar; si menos del 50\,\% se eliminan antes de pruebas, la detección
+es tardía. La densidad se compara entre incrementos y con la mediana del grupo, nunca
+como medida absoluta de calidad.\newline
+IND-04: un Failure COQ superior al 30\,\% indica que el tiempo se está yendo en arreglar y
+no en construir.\newline
+IND-05: el objetivo es 0 regresiones y 100\,\% de pruebas superadas en cada release;
+cualquier regresión obliga a añadir pruebas sobre esa funcionalidad. \\
+Fuente & Process Dashboard (\emph{Defect Log}, \emph{Time Log}); informe de JUnit y lista
+de pruebas de aceptación; issues \texttt{bug} de GitHub. \\
+Periodicidad & Defectos: continuo, en el momento de encontrarlos. Pruebas: en la fase de
+Pruebas y antes de cada release. Indicadores: en el postmortem. \\
+Decisiones & Introducir prácticas de prevención o revisión en la v1.1 (por ejemplo,
+revisión del código con lista de comprobación antes de compilar) si la detección es
+tardía o el coste de corrección es alto; reforzar las pruebas de regresión. \\
+\end{ficha}
+
+% ---------------------------------------- NI-3
+\subsection{NI-3. Tamaño y complejidad estructural}
+
+\begin{ficha}
+Necesidad & Conocer el tamaño y la estructura del producto en cada versión, cómo
+evolucionan al ampliarlo y si acierto al estimar el tamaño. \\
+Preguntas & \begin{celda}
+  \item ¿Qué tamaño tiene cada versión y cuánto código nuevo o modificado supone cada
+  incremento?
+  \item ¿Cuántas clases y métodos tiene cada versión y cómo cambia la estructura?
+  \item ¿Aumenta la complejidad de las clases al añadir el modo de dos jugadores?
+  \item ¿Cuánto se desvía el tamaño real del estimado?
+\end{celda} \\
+Entidades y atributos & Versión del código (LOC por tipo, clases, métodos); método (CC);
+clase (WMC). \\
+Medidas base & MB-03 tamaño estimado N (LOC); MB-04 LOC por tipo B, D, M, A, R, T; MB-05
+número de clases; MB-06 número de métodos; MB-07 CC por método. \\
+Medidas derivadas & MD-05 LOC nuevas y modificadas $N = A + M$ \newline
+MD-06 error de estimación de tamaño $= (\text{MD-05} - \text{MB-03}) / \text{MB-03} \times 100$ \newline
+MD-08 crecimiento del tamaño $= (T_{v1.1} - T_{v1.0}) / T_{v1.0} \times 100$ \newline
+MD-09 métodos por clase $= \text{MB-06} / \text{MB-05}$ \newline
+MD-10 LOC por método $= T / \text{MB-06}$ \newline
+MD-11 WMC por clase $= \sum$ CC de sus métodos (máximo y media por versión) \\
+Indicadores & \textbf{IND-06} Evolución del tamaño y la estructura: tabla comparativa
+v1.0 frente a v1.1 con T, N, clases, métodos, métodos por clase y LOC por método.\newline
+\textbf{IND-07} Complejidad estructural: WMC máximo y medio por versión y CC máxima por
+método.\newline
+\textbf{IND-08} Precisión de la estimación de tamaño: error firmado de cada incremento. \\
+Criterios de interpretación & IND-06 es descriptivo: el crecimiento se valora frente a la
+funcionalidad añadida. Más de 30 LOC por método indica métodos largos.\newline
+IND-07: una CC mayor que 10 en un método o un WMC mayor que 20 en una clase la señalan
+como candidata a refactorizar.\newline
+IND-08: mismos umbrales que IND-01.\newline
+LOC, clases y métodos son aproximaciones parciales al tamaño. No se deduce de ellos la
+productividad global ni la calidad del producto, y la productividad en LOC/h (MD-07) solo
+se usa para estimar. \\
+Fuente & \emph{LOC Counter} de Process Dashboard; CK sobre \texttt{src/main/java}. \\
+Periodicidad & Al final de cada incremento (postmortem), sobre el código etiquetado. \\
+Decisiones & Refactorizar las clases o métodos señalados en IND-07 antes o durante la
+v1.1; usar el tamaño real de la v1.0 para estimar la v1.1. \\
+\end{ficha}
+
+% ---------------------------------------- NI-4
+\subsection{NI-4. Progreso y entrega}
+
+\begin{ficha}
+Necesidad & Saber si completo lo que me comprometo a hacer en cada incremento, cuánto
+tarda cada unidad de trabajo y cómo se entregan los cambios en las releases. \\
+Preguntas & \begin{celda}
+  \item ¿Qué porcentaje de las unidades comprometidas completo en cada incremento?
+  \item ¿Cambia el alcance una vez comprometido?
+  \item ¿Cuánto tiempo de calendario pasa desde que empiezo una unidad hasta que la
+  cierro?
+  \item ¿Cuánto pasa desde un cambio (commit) hasta que se publica en una release, y llego
+  a tiempo a cada milestone?
+\end{celda} \\
+Entidades y atributos & Incremento (unidades comprometidas, completadas y cambiadas);
+issue (inicio, cierre); commit (fecha); release (fecha de publicación). \\
+Medidas base & MB-14 unidades comprometidas; MB-15 unidades completadas; MB-16 unidades
+añadidas o retiradas tras el compromiso; MB-17 marca de inicio de unidad; MB-18 marca de
+cierre de unidad; MB-19 fecha de commit; MB-20 fecha de publicación de la release y de su
+commit etiquetado. \\
+Medidas derivadas & MD-18 cumplimiento del compromiso $= \text{MB-15} / \text{MB-14} \times 100$ \newline
+MD-19 estabilidad del alcance $= \text{MB-16} / \text{MB-14} \times 100$ \newline
+MD-20 tiempo de ciclo de una unidad $= \text{MB-18} - \text{MB-17}$ (h) \newline
+MD-21 tiempo de entrega de un cambio $= \text{MB-20} - \text{MB-19}$ (h) \newline
+MD-22 frecuencia de publicación $=$ releases $/$ semanas del periodo \\
+Indicadores & \textbf{IND-09} Cumplimiento del compromiso y estabilidad del alcance por
+incremento.\newline
+\textbf{IND-10} Tiempo de ciclo: mediana, mínimo y máximo por incremento.\newline
+\textbf{IND-11} Entrega: fecha de cada release frente a la del milestone, mediana del
+tiempo de entrega de los cambios y frecuencia de publicación. \\
+Criterios de interpretación & IND-09: se espera un 100\,\%; entre 80 y 99\,\% es
+aceptable si está justificado, y por debajo del 80\,\% indica que me comprometí a más de
+lo que podía hacer.\newline
+IND-10: las unidades con un tiempo de ciclo mayor que el doble de la mediana se analizan
+para ver la causa (bloqueos, tamaño mal estimado, trabajo en paralelo).\newline
+IND-11: una release es puntual si se publica antes del cierre de su milestone. Las releases
+de GitHub no son despliegues en producción, así que estos valores solo se aproximan a las
+métricas DORA de frecuencia de despliegue y tiempo de entrega de cambios; la tasa de fallos
+de cambios se aproxima con los defectos de una versión encontrados después de publicarla,
+y el tiempo de restauración es NA. \\
+Fuente & GitHub (issues, comentarios, Project, releases) y Git (historial). Extracción con
+\texttt{gh} y \texttt{git log}. \\
+Periodicidad & Marcas de inicio y cierre: al empezar y terminar cada issue. Extracción y
+cálculo: al cerrar cada incremento. Nivel C: estas medidas dependen de que las marcas
+temporales existan; si falta alguna, la medida afectada se marca como ND. \\
+Decisiones & Ajustar el número de unidades que se comprometen en la v1.1; dividir las
+unidades con tiempos de ciclo largos; adelantar la release si se acerca la fecha límite. \\
+\end{ficha}
+
+% ---------------------------------------- NI-5
+\subsection{NI-5. Evolución del proceso}
+
+\begin{ficha}
+Necesidad & Comprobar si el proceso mejora del primer al segundo incremento, si la
+hipótesis de mejora tiene el efecto esperado y cómo se sitúan mis resultados respecto al
+grupo. \\
+Preguntas & \begin{celda}
+  \item ¿Cambian la precisión de la estimación, el reparto por fases y los defectos entre
+  la v1.0 y la v1.1?
+  \item ¿Se cumple la hipótesis de mejora formulada tras la v1.0?
+  \item ¿Cómo son mis valores frente a la mediana y la dispersión del grupo, y son
+  comparables?
+\end{celda} \\
+Entidades y atributos & Proceso personal en cada incremento; estadísticas del grupo. \\
+Medidas base & Las de NI-1 a NI-4, más las estadísticas agregadas del grupo que publique
+el profesorado. \\
+Medidas derivadas & MD-23 variación entre incrementos $= (x_{v1.1} - x_{v1.0}) / x_{v1.0}
+\times 100$, aplicada a MD-04, MD-02 (Diseño), MD-13, MD-15, MD-16 y MD-18. \\
+Indicadores & \textbf{IND-12} Evolución del proceso: tabla comparativa v1.0 frente a v1.1
+de esos indicadores, con el indicador asociado a la hipótesis destacado y la posición
+respecto a la mediana del grupo. \\
+Criterios de interpretación & La hipótesis se da por apoyada si el indicador elegido
+mejora al menos lo fijado en E2. Con un solo proyecto y dos incrementos el resultado es
+orientativo: puede influir el aprendizaje, el distinto alcance de cada incremento o el
+propio hecho de medir. Estar por encima o por debajo de la media del grupo no es bueno ni
+malo por sí mismo; hay que explicar cómo se ha medido y por qué puede diferir. \\
+Fuente & Process Dashboard, GitHub y estadísticas del grupo. \\
+Periodicidad & Al cerrar la v1.0 (para formular la hipótesis), al cerrar la v1.1 y tras
+la publicación de las estadísticas del grupo el 21 de diciembre. \\
+Decisiones & Mantener o descartar la práctica introducida en la v1.1 y proponer la mejora
+para un hipotético tercer incremento. \\
+\end{ficha}
+
+\end{document}
