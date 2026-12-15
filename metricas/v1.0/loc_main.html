@@ -1,0 +1,251 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN"
+    "http://www.w3.org/TR/html4/strict.dtd">
+<html><head><title>Diferencias de LOC</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<style type="text/css">
+body { background-color: #ffffff }
+td.nowrap { white-space: nowrap }
+pre { margin-top: 0px; margin-bottom: 0px }
+table.locDiff td { white-space: pre; font-family: monospace; font-size: 10pt }
+span.comment { color: #32cd32 }
+td.locDelHdr { background-color: #ff0000 }
+td.locDelBody { text-decoration: line-through; color: #ff0000 }
+td.locDelBody span.comment { color: #ff00ff }
+td.locAddHdr { background-color: #0000ff }
+td.locAddBody { color: #0000ff; font-weight: bold }
+td.locAddBody span.comment { color: #32cdcc }
+</style></head>
+<body>
+<div>
+<table border><tr><th>Archivos Agregados:</th><th>Agr</th><th>Tipo</th></tr><tr><td class='nowrap'><a href='#file0'>es\uhu\ahorcado\BancoPalabras.java</a></td><td>19</td><td>C</td></tr>
+<tr><td class='nowrap'><a href='#file1'>es\uhu\ahorcado\ConsolaJuego.java</a></td><td>51</td><td>C</td></tr>
+<tr><td class='nowrap'><a href='#file2'>es\uhu\ahorcado\DibujoAhorcado.java</a></td><td>19</td><td>C</td></tr>
+<tr><td class='nowrap'><a href='#file3'>es\uhu\ahorcado\Main.java</a></td><td>11</td><td>C</td></tr>
+<tr><td class='nowrap'><a href='#file4'>es\uhu\ahorcado\Partida.java</a></td><td>59</td><td>C</td></tr>
+</table><br><br><table border>
+<tr><td>Total:&nbsp;</td><td>159</td></tr>
+</table></div><hr><DIV title="es\uhu\ahorcado\BancoPalabras.java"><h1><a name='file0'>Agregada: es\uhu\ahorcado\BancoPalabras.java</a></h1><table class='locDiff' cellpadding=0 cellspacing=0 border=0>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>package es.uhu.ahorcado;
+
+import java.util.List;
+import java.util.Random;
+
+<span class='comment'>/** Conjunto fijo de palabras del que el sistema elige una al azar. */</span>
+public class BancoPalabras {
+
+    private static final List&lt;String&gt; PALABRAS = List.of(
+            &quot;ordenador&quot;, &quot;teclado&quot;, &quot;pantalla&quot;, &quot;programa&quot;, &quot;variable&quot;,
+            &quot;metodo&quot;, &quot;clase&quot;, &quot;objeto&quot;, &quot;calidad&quot;, &quot;medida&quot;,
+            &quot;defecto&quot;, &quot;prueba&quot;, &quot;proyecto&quot;, &quot;esfuerzo&quot;, &quot;universidad&quot;);
+
+    private final Random random;
+
+    public BancoPalabras(Random random) {
+        this.random = random;
+    }
+
+    public String elegirPalabra() {
+        return PALABRAS.get(random.nextInt(PALABRAS.size()));
+    }
+
+    public List&lt;String&gt; getPalabras() {
+        return PALABRAS;
+    }
+}</pre></td></tr>
+</table>
+</DIV>
+
+
+<hr><DIV title="es\uhu\ahorcado\ConsolaJuego.java"><h1><a name='file1'>Agregada: es\uhu\ahorcado\ConsolaJuego.java</a></h1><table class='locDiff' cellpadding=0 cellspacing=0 border=0>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>package es.uhu.ahorcado;
+
+import java.io.PrintStream;
+import java.util.Scanner;
+
+<span class='comment'>/** Entrada y salida por consola de una partida contra el sistema. */</span>
+public class ConsolaJuego {
+
+    private final Scanner entrada;
+    private final PrintStream salida;
+    private final DibujoAhorcado dibujo = new DibujoAhorcado();
+
+    public ConsolaJuego(Scanner entrada, PrintStream salida) {
+        this.entrada = entrada;
+        this.salida = salida;
+    }
+
+    public void jugar(Partida partida) {
+        salida.println(&quot;=== JUEGO DEL AHORCADO ===&quot;);
+        while (!partida.haTerminado()) {
+            mostrarEstado(partida);
+            char letra = pedirLetra();
+            if (partida.probarLetra(letra)) {
+                salida.println(&quot;Bien, la letra esta en la palabra.&quot;);
+            } else {
+                salida.println(&quot;La letra no esta en la palabra.&quot;);
+            }
+        }
+        mostrarResultado(partida);
+    }
+
+    private void mostrarEstado(Partida partida) {
+        salida.println();
+        salida.println(dibujo.dibujar(partida.getErrores()));
+        salida.println(&quot;Palabra: &quot; + partida.getPalabraOculta());
+        salida.println(&quot;Letras falladas: &quot; + partida.getFalladas());
+        salida.println(&quot;Intentos restantes: &quot; + partida.getIntentosRestantes());
+    }
+
+    private char pedirLetra() {
+        while (true) {
+            salida.print(&quot;Introduce una letra: &quot;);
+            String texto = entrada.nextLine().trim();
+            if (texto.length() == 1 &amp;&amp; Character.isLetter(texto.charAt(0))) {
+                return texto.charAt(0);
+            }
+            salida.println(&quot;Debes escribir una sola letra.&quot;);
+        }
+    }
+
+    private void mostrarResultado(Partida partida) {
+        salida.println();
+        salida.println(dibujo.dibujar(partida.getErrores()));
+        if (partida.haGanado()) {
+            salida.println(&quot;Has ganado! La palabra era: &quot; + partida.getPalabra());
+        } else {
+            salida.println(&quot;Has perdido. La palabra era: &quot; + partida.getPalabra());
+        }
+    }
+}</pre></td></tr>
+</table>
+</DIV>
+
+
+<hr><DIV title="es\uhu\ahorcado\DibujoAhorcado.java"><h1><a name='file2'>Agregada: es\uhu\ahorcado\DibujoAhorcado.java</a></h1><table class='locDiff' cellpadding=0 cellspacing=0 border=0>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>package es.uhu.ahorcado;
+
+<span class='comment'>/** Dibujo del ahorcado, que avanza un paso con cada error. */</span>
+public class DibujoAhorcado {
+
+    public String dibujar(int errores) {
+        String cabeza = errores &gt;= 1 ? &quot;O&quot; : &quot; &quot;;
+        String cuerpo = errores &gt;= 2 ? &quot;|&quot; : &quot; &quot;;
+        String brazoIzquierdo = errores &gt;= 3 ? &quot;/&quot; : &quot; &quot;;
+        String brazoDerecho = errores &gt;= 4 ? &quot;\\&quot; : &quot; &quot;;
+        String piernaIzquierda = errores &gt;= 5 ? &quot;/&quot; : &quot; &quot;;
+        String piernaDerecha = errores &gt;= 6 ? &quot;\\&quot; : &quot; &quot;;
+        return String.join(&quot;\n&quot;,
+                &quot;  +---+&quot;,
+                &quot;  |   |&quot;,
+                &quot;  |   &quot; + cabeza,
+                &quot;  |  &quot; + brazoIzquierdo + cuerpo + brazoDerecho,
+                &quot;  |  &quot; + piernaIzquierda + &quot; &quot; + piernaDerecha,
+                &quot;  |&quot;,
+                &quot;=======&quot;);
+    }
+}</pre></td></tr>
+</table>
+</DIV>
+
+
+<hr><DIV title="es\uhu\ahorcado\Main.java"><h1><a name='file3'>Agregada: es\uhu\ahorcado\Main.java</a></h1><table class='locDiff' cellpadding=0 cellspacing=0 border=0>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>package es.uhu.ahorcado;
+
+import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+        BancoPalabras banco = new BancoPalabras(new Random());
+        Partida partida = new Partida(banco.elegirPalabra());
+        ConsolaJuego consola = new ConsolaJuego(new Scanner(System.in), System.out);
+        consola.jugar(partida);
+    }
+}</pre></td></tr>
+</table>
+</DIV>
+
+
+<hr><DIV title="es\uhu\ahorcado\Partida.java"><h1><a name='file4'>Agregada: es\uhu\ahorcado\Partida.java</a></h1><table class='locDiff' cellpadding=0 cellspacing=0 border=0>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>package es.uhu.ahorcado;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+<span class='comment'>/** Reglas de una partida. No lee ni escribe por consola. */</span>
+public class Partida {
+
+    public static final int MAX_ERRORES = 6;
+
+    private final String palabra;
+    private final Set&lt;Character&gt; acertadas = new HashSet&lt;&gt;();
+    private final List&lt;Character&gt; falladas = new ArrayList&lt;&gt;();
+
+    public Partida(String palabra) {
+        this.palabra = palabra.toLowerCase();
+    }
+
+    <span class='comment'>/** Prueba una letra y devuelve true si esta en la palabra. */</span>
+    public boolean probarLetra(char letra) {
+        char minuscula = Character.toLowerCase(letra);
+        if (palabra.indexOf(minuscula) &gt;= 0) {
+            acertadas.add(minuscula);
+            return true;
+        }
+        falladas.add(minuscula);
+        return false;
+    }
+
+    <span class='comment'>/** Palabra con las letras acertadas y un guion en el resto de posiciones. */</span>
+    public String getPalabraOculta() {
+        StringBuilder oculta = new StringBuilder();
+        for (char letra : palabra.toCharArray()) {
+            if (oculta.length() &gt; 0) {
+                oculta.append(' ');
+            }
+            oculta.append(acertadas.contains(letra) ? letra : '_');
+        }
+        return oculta.toString();
+    }
+
+    public boolean haGanado() {
+        for (char letra : palabra.toCharArray()) {
+            if (!acertadas.contains(letra)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean haPerdido() {
+        return getErrores() &gt;= MAX_ERRORES;
+    }
+
+    public boolean haTerminado() {
+        return haGanado() || haPerdido();
+    }
+
+    public int getErrores() {
+        return falladas.size();
+    }
+
+    public int getIntentosRestantes() {
+        return MAX_ERRORES - getErrores();
+    }
+
+    public List&lt;Character&gt; getFalladas() {
+        return List.copyOf(falladas);
+    }
+
+    public String getPalabra() {
+        return palabra;
+    }
+}</pre></td></tr>
+</table>
+</DIV>
+
+
+</BODY></HTML>
