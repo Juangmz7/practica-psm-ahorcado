@@ -1,0 +1,220 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.3cm,right=2.3cm,headheight=14pt]{geometry}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{needspace}
+\usepackage{hyperref}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+
+\definecolor{azul}{RGB}{31,56,100}
+\definecolor{verde}{RGB}{0,118,118}
+\definecolor{gris}{RGB}{235,240,243}
+
+\hypersetup{colorlinks=true,linkcolor=azul,urlcolor=verde,
+  pdftitle={Informe intermedio E2},pdfauthor={Juan Gómez Moreno}}
+
+\titleformat{\section}{\Large\bfseries\color{azul}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{verde}}{\thesubsection.}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{azul}}{\thesubsubsection.}{0.6em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}CMEPPS | Informe intermedio (E2)}
+\fancyhead[R]{\small\color{gray}Juan Gómez Moreno}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+\setlist{nosep,leftmargin=1.5em}
+\setlist[itemize]{label=\textbullet}
+
+% Lista compacta para usar dentro de celdas de tabla
+\newlist{celda}{itemize}{1}
+\setlist[celda]{label=\textbullet,leftmargin=1em,nosep,
+  before=\vspace{-0.6\baselineskip},after=\vspace{-0.4\baselineskip}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Ficha de una necesidad de información
+\newenvironment{ficha}
+  {\begin{longtable}{>{\columncolor{gris}\bfseries\raggedright\arraybackslash}p{3.4cm}L{12.1cm}}
+   \toprule}
+  {\bottomrule\end{longtable}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{azul} Informe intermedio: incremento 1 (v1.0)}\\[0.5em]
+{\large Práctica PSM y PSM-CID · Entrega E2}\\[0.5em]
+Juan Gómez Moreno · CMEPPS 2026/2027 · 15 de diciembre de 2026
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Repositorio:} \url{https://github.com/Juangmz7/practica-psm-ahorcado}
+  \item \textbf{Release:} \url{https://github.com/Juangmz7/practica-psm-ahorcado/releases/tag/v1.0}
+  \item \textbf{Respaldo de Process Dashboard:} \texttt{process-dashboard/pdash-2026-12-15.zip}
+\end{itemize}
+
+\section{Alcance}
+
+La v1.0 es una partida del ahorcado por consola contra el sistema. Se han completado las
+cuatro historias comprometidas: selección de la palabra (\#2), introducción de letras
+(\#3), errores y dibujo (\#4) y final de la partida (\#5). El incremento se ha medido con
+una plantilla PSP0.1 de Process Dashboard, siguiendo el plan de medición de la E1. El
+código se ha desarrollado con ayuda de IA.
+
+\section{Esfuerzo previsto y real}
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+ & \textbf{Previsto} & \textbf{Real} & \textbf{Error firmado} \\
+\midrule
+Esfuerzo (min) & 115 & 128 & $+11{,}3$\,\% \\
+Tamaño (LOC nuevas y modificadas) & 140 & 159 & $+13{,}6$\,\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+He subestimado las dos medidas, pero ambos errores están por debajo del 20\,\% que el plan
+fija como buena estimación (IND-01 e IND-08). PSP0.1 solo estima el esfuerzo total: el
+reparto previsto por fases que muestra Process Dashboard es automático y, al no haber datos
+históricos, no se usa para comparar. La productividad física ha sido de 74,5 LOC/h y solo se
+usará para estimar la v1.1.
+
+\section{Distribución por fases}
+
+\begin{center}
+\begin{minipage}{0.44\textwidth}
+\centering
+\begin{tabular}{lrr}
+\toprule
+\textbf{Fase} & \textbf{Min} & \textbf{\%} \\
+\midrule
+Planificación & 17 & 13,3 \\
+Diseño & 14 & 10,9 \\
+Codificación & 32 & 25,0 \\
+Compilación & 4 & 3,1 \\
+Pruebas & 39 & 30,5 \\
+Postmortem & 22 & 17,2 \\
+\midrule
+\textbf{Total} & \textbf{128} & \textbf{100,0} \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar, width=0.82\textwidth, height=6cm, xmin=0, xmax=46, bar width=9pt,
+  symbolic y coords={Postmortem,Pruebas,Compilación,Codificación,Diseño,Planificación},
+  ytick=data, xlabel={Minutos}, nodes near coords, axis lines*=left,
+  enlarge y limits=0.12]
+\addplot[fill=verde,draw=none] coordinates {(17,Planificación) (14,Diseño)
+  (32,Codificación) (4,Compilación) (39,Pruebas) (22,Postmortem)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+
+Pruebas es la fase que más tiempo ha ocupado. Diseño (10,9\,\%) queda justo por encima del
+mínimo del 10\,\% y Compilación más Pruebas suman un 33,6\,\%, por debajo del 35\,\%, así que
+IND-02 no da la señal de falta de diseño, aunque está cerca de los dos límites.
+
+\section{Defectos}
+
+\begin{center}
+\begin{tabular}{L{8.5cm}r}
+\toprule
+\textbf{Medida} & \textbf{Valor} \\
+\midrule
+Defectos registrados (introducidos y eliminados) & 0 \\
+Densidad de defectos & 0 def./KLOC \\
+Defectos eliminados antes de pruebas & NA \\
+Failure COQ (Compilación $+$ Pruebas) & 33,6\,\% \\
+Pruebas unitarias superadas & 9 de 9 (100\,\%) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El código compiló a la primera y en la fase de Pruebas no se encontró ningún fallo. El
+porcentaje eliminado antes de pruebas no se aplica porque no hay defectos que repartir. Que
+no se hayan encontrado defectos no demuestra que no existan.
+
+El Failure COQ supera el umbral del 30\,\% (IND-04). Como no hubo correcciones, ese tiempo se
+ha ido en comprobar el programa y no en arreglarlo.
+
+\section{Tamaño y estructura}
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Clase} & \textbf{LOC} & \textbf{Métodos} & \textbf{WMC} & \textbf{CC máxima} \\
+\midrule
+\texttt{BancoPalabras} & 19 & 3 & 3 & 1 \\
+\texttt{ConsolaJuego} & 51 & 5 & 11 & 4 \\
+\texttt{DibujoAhorcado} & 19 & 1 & 7 & 7 \\
+\texttt{Main} & 11 & 1 & 1 & 1 \\
+\texttt{Partida} & 59 & 10 & 17 & 4 \\
+\midrule
+\textbf{Total} & \textbf{159} & \textbf{20} & \textbf{39} & \textbf{7} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Como la base está vacía, las 159 LOC son añadidas. Las pruebas ocupan otras 91 LOC, que se
+cuentan aparte. Las LOC se han medido con el \emph{LOC Counter} de Process Dashboard 2.7,
+con la opción de contar las llaves en línea propia, y los métodos y la complejidad con CK
+0.7.0. Hay 4 métodos por clase y 8 LOC por método de media. Ningún método pasa de una CC de
+10 ni ninguna clase de un WMC de 20, así que no hace falta refactorizar antes de la v1.1
+(IND-06 e IND-07). \texttt{Partida} es la clase más cercana al límite.
+
+\section{Progreso y entrega}
+
+\begin{itemize}
+  \item \textbf{Cumplimiento del compromiso:} 4 de 4 historias (100\,\%), sin cambios de alcance.
+  \item \textbf{Tiempo de ciclo de las historias:} ND. No se escribió el comentario
+  \emph{Inicio} en las issues y no se reconstruye después. Se hará en la v1.1.
+  \item \textbf{Release:} publicada el 15/12/2026 a las 20:50, dentro del plazo de la E2. Pasaron
+  2,9 horas desde los commits del código (17:57).
+\end{itemize}
+
+\section{Hipótesis de mejora para la v1.1}
+
+El indicador con peor resultado es el coste de comprobación: Pruebas se lleva el 30,5\,\% del
+esfuerzo y hace que el Failure COQ supere su umbral. No había una lista de casos preparada
+antes de empezar a probar.
+
+\begin{center}
+\fcolorbox{azul}{gris}{\begin{minipage}{0.92\textwidth}
+Si en la fase de Diseño escribo la lista de casos de prueba antes de programar, entonces el
+porcentaje de esfuerzo en Pruebas bajará del 30,5\,\% a menos del 25\,\% en la v1.1, sin que
+aumente el número de defectos.
+\end{minipage}}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Cómo se aplicará:} la lista cubrirá los criterios de aceptación de las issues
+  \#7 a \#10, incluida la regresión de la v1.0.
+  \item \textbf{Cómo se comprobará:} con el porcentaje de esfuerzo por fase y el \emph{Defect
+  Log} de Process Dashboard en el postmortem de la v1.1.
+  \item \textbf{Limitación:} los dos incrementos tienen alcances distintos, por lo que el
+  resultado será orientativo.
+\end{itemize}
+
+\end{document}
