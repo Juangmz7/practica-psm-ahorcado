@@ -51,6 +51,35 @@ class PartidaTest {
     }
 
     @Test
+    void repetirUnaLetraFalladaNoSumaError() {
+        Partida partida = new Partida("casa");
+        partida.probarLetra('z');
+        partida.probarLetra('z');
+        partida.probarLetra('Z');
+        assertEquals(1, partida.getErrores());
+        assertEquals(List.of('z'), partida.getFalladas());
+    }
+
+    @Test
+    void repetirUnaLetraAcertadaNoSumaError() {
+        Partida partida = new Partida("casa");
+        assertTrue(partida.probarLetra('a'));
+        assertTrue(partida.probarLetra('a'));
+        assertEquals(0, partida.getErrores());
+    }
+
+    @Test
+    void yaProbadaSoloParaLetrasProbadas() {
+        Partida partida = new Partida("casa");
+        assertFalse(partida.yaProbada('c'));
+        partida.probarLetra('c');
+        partida.probarLetra('z');
+        assertTrue(partida.yaProbada('c'));
+        assertTrue(partida.yaProbada('Z'));
+        assertFalse(partida.yaProbada('s'));
+    }
+
+    @Test
     void pierdeAlSextoError() {
         Partida partida = new Partida("casa");
         for (char letra : "zxwvt".toCharArray()) {

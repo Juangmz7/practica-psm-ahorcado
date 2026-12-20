@@ -18,15 +18,26 @@ public class Partida {
         this.palabra = palabra.toLowerCase();
     }
 
-    /** Prueba una letra y devuelve true si esta en la palabra. */
+    /**
+     * Prueba una letra y devuelve true si esta en la palabra.
+     * Una letra ya probada no suma un nuevo error.
+     */
     public boolean probarLetra(char letra) {
         char minuscula = Character.toLowerCase(letra);
         if (palabra.indexOf(minuscula) >= 0) {
             acertadas.add(minuscula);
             return true;
         }
-        falladas.add(minuscula);
+        if (!falladas.contains(minuscula)) {
+            falladas.add(minuscula);
+        }
         return false;
+    }
+
+    /** Indica si la letra ya se habia probado antes. */
+    public boolean yaProbada(char letra) {
+        char minuscula = Character.toLowerCase(letra);
+        return acertadas.contains(minuscula) || falladas.contains(minuscula);
     }
 
     /** Palabra con las letras acertadas y un guion en el resto de posiciones. */
