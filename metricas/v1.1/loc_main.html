@@ -1,0 +1,365 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN"
+    "http://www.w3.org/TR/html4/strict.dtd">
+<html><head><title>Diferencias de LOC</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<style type="text/css">
+body { background-color: #ffffff }
+td.nowrap { white-space: nowrap }
+pre { margin-top: 0px; margin-bottom: 0px }
+table.locDiff td { white-space: pre; font-family: monospace; font-size: 10pt }
+span.comment { color: #32cd32 }
+td.locDelHdr { background-color: #ff0000 }
+td.locDelBody { text-decoration: line-through; color: #ff0000 }
+td.locDelBody span.comment { color: #ff00ff }
+td.locAddHdr { background-color: #0000ff }
+td.locAddBody { color: #0000ff; font-weight: bold }
+td.locAddBody span.comment { color: #32cdcc }
+</style></head>
+<body>
+<div>
+<table border><tr><th>Archivos Agregados:</th><th>Agr</th><th>Tipo</th></tr><tr><td class='nowrap'><a href='#file0'>es\uhu\ahorcado\Competicion.java</a></td><td>43</td><td>C</td></tr>
+</table><br><br><table border><tr><th>Archivos Modificados:</th><th>Base</th><th>Borradas</th><th>Modificadas</th><th>Agr</th><th>Total</th><th>Tipo</th></tr><tr><td class='nowrap'><a href='#file1'>es\uhu\ahorcado\ConsolaJuego.java</a></td><td>51</td><td>0</td><td>2</td><td>68</td><td>119</td><td>C</td></tr>
+<tr><td class='nowrap'><a href='#file2'>es\uhu\ahorcado\Main.java</a></td><td>11</td><td>2</td><td>1</td><td>5</td><td>14</td><td>C</td></tr>
+<tr><td class='nowrap'><a href='#file3'>es\uhu\ahorcado\Partida.java</a></td><td>59</td><td>0</td><td>0</td><td>6</td><td>65</td><td>C</td></tr>
+</table><br><br><table border>
+<tr><td>Base:&nbsp;</td><td>121</td></tr>
+<tr><td>Borradas:&nbsp;</td><td>2</td></tr>
+<tr><td>Modificadas:&nbsp;</td><td>3</td></tr>
+<tr><td>Agregada:&nbsp;</td><td>122</td></tr>
+<tr><td>Nuevas &amp; Cambiadas:&nbsp;</td><td>125</td></tr>
+<tr><td>Total:&nbsp;</td><td>241</td></tr>
+</table></div><hr><DIV title="es\uhu\ahorcado\Competicion.java"><h1><a name='file0'>Agregada: es\uhu\ahorcado\Competicion.java</a></h1><table class='locDiff' cellpadding=0 cellspacing=0 border=0>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>package es.uhu.ahorcado;
+
+<span class='comment'>/**</span>
+<span class='comment'> * Competicion entre dos jugadores al mejor de cinco partidas.</span>
+<span class='comment'> * En cada partida uno propone la palabra y el otro la adivina; los roles se alternan.</span>
+<span class='comment'> * No lee ni escribe por consola.</span>
+<span class='comment'> */</span>
+public class Competicion {
+
+    public static final int PARTIDAS = 5;
+    public static final int VICTORIAS_PARA_GANAR = PARTIDAS / 2 + 1;
+
+    private final String[] jugadores;
+    private final int[] victorias = new int[2];
+    private int partidasJugadas;
+
+    public Competicion(String jugador1, String jugador2) {
+        this.jugadores = new String[] {jugador1, jugador2};
+    }
+
+    <span class='comment'>/** Jugador que propone la palabra en la partida actual. */</span>
+    public String getProponente() {
+        return jugadores[indiceProponente()];
+    }
+
+    <span class='comment'>/** Jugador que adivina la palabra en la partida actual. */</span>
+    public String getAdivinador() {
+        return jugadores[1 - indiceProponente()];
+    }
+
+    <span class='comment'>/** Suma el punto de la partida: al adivinador si gano, si no a quien propuso. */</span>
+    public void registrarPartida(Partida partida) {
+        int ganador = partida.haGanado() ? 1 - indiceProponente() : indiceProponente();
+        victorias[ganador]++;
+        partidasJugadas++;
+    }
+
+    public boolean haTerminado() {
+        return victorias[0] &gt;= VICTORIAS_PARA_GANAR || victorias[1] &gt;= VICTORIAS_PARA_GANAR;
+    }
+
+    <span class='comment'>/** Ganador de la competicion, o null si aun no ha terminado. */</span>
+    public String getGanador() {
+        if (!haTerminado()) {
+            return null;
+        }
+        return victorias[0] &gt; victorias[1] ? jugadores[0] : jugadores[1];
+    }
+
+    public int getVictorias(String jugador) {
+        return jugador.equals(jugadores[0]) ? victorias[0] : victorias[1];
+    }
+
+    public int getPartidasJugadas() {
+        return partidasJugadas;
+    }
+
+    public String getMarcador() {
+        return jugadores[0] + &quot; &quot; + victorias[0] + &quot; - &quot; + victorias[1] + &quot; &quot; + jugadores[1];
+    }
+
+    private int indiceProponente() {
+        return partidasJugadas % 2;
+    }
+}</pre></td></tr>
+</table>
+</DIV>
+
+
+<hr><DIV title="es\uhu\ahorcado\ConsolaJuego.java"><h1><a name='file1'>Modificadas: es\uhu\ahorcado\ConsolaJuego.java</a></h1><table class='locDiff' cellpadding=0 cellspacing=0 border=0>
+<tr><td>&nbsp;</td><td><pre>package es.uhu.ahorcado;
+
+import java.io.PrintStream;
+import java.util.Scanner;
+</pre></td></tr>
+<tr><td class='locDelHdr'>&nbsp;</td><td class='locDelBody'><pre><span class='comment'>/** Entrada y salida por consola de una partida contra el sistema. */</span></pre></td></tr>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre><span class='comment'>/** Entrada y salida por consola: partida contra el sistema y competicion de dos jugadores. */</span></pre></td></tr>
+<tr><td>&nbsp;</td><td><pre>public class ConsolaJuego {
+</pre></td></tr>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>    <span class='comment'>/** Lineas en blanco para que el adivinador no vea la palabra escrita. */</span>
+    private static final int LINEAS_OCULTAR = 50;
+</pre></td></tr>
+<tr><td>&nbsp;</td><td><pre>    private final Scanner entrada;
+    private final PrintStream salida;
+    private final DibujoAhorcado dibujo = new DibujoAhorcado();
+
+    public ConsolaJuego(Scanner entrada, PrintStream salida) {
+        this.entrada = entrada;
+        this.salida = salida;
+    }
+</pre></td></tr>
+<tr><td class='locDelHdr'>&nbsp;</td><td class='locDelBody'><pre>    public void jugar(Partida partida) {</pre></td></tr>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>    <span class='comment'>/** Muestra el menu y devuelve 1 (contra el sistema) o 2 (dos jugadores). */</span>
+    public int elegirModo() {</pre></td></tr>
+<tr><td>&nbsp;</td><td><pre>        salida.println(&quot;=== JUEGO DEL AHORCADO ===&quot;);</pre></td></tr>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>        salida.println(&quot;1. Contra el sistema&quot;);
+        salida.println(&quot;2. Dos jugadores (al mejor de &quot; + Competicion.PARTIDAS + &quot;)&quot;);
+        while (true) {
+            salida.print(&quot;Elige modo: &quot;);
+            String texto = entrada.nextLine().trim();
+            if (texto.equals(&quot;1&quot;) || texto.equals(&quot;2&quot;)) {
+                return Integer.parseInt(texto);
+            }
+            salida.println(&quot;Escribe 1 o 2.&quot;);
+        }
+    }
+
+    public void jugar(Partida partida) {</pre></td></tr>
+<tr><td>&nbsp;</td><td><pre>        while (!partida.haTerminado()) {
+            mostrarEstado(partida);
+            char letra = pedirLetra();</pre></td></tr>
+<tr><td class='locDelHdr'>&nbsp;</td><td class='locDelBody'><pre>            if (partida.probarLetra(letra)) {</pre></td></tr>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>            if (partida.yaProbada(letra)) {
+                salida.println(&quot;Ya habias probado esa letra. No cuenta como intento.&quot;);
+            } else if (partida.probarLetra(letra)) {</pre></td></tr>
+<tr><td>&nbsp;</td><td><pre>                salida.println(&quot;Bien, la letra esta en la palabra.&quot;);
+            } else {
+                salida.println(&quot;La letra no esta en la palabra.&quot;);
+            }
+        }
+        mostrarResultado(partida);
+    }
+</pre></td></tr>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>    public void jugarCompeticion() {
+        Competicion competicion = new Competicion(pedirNombre(1), pedirNombre(2));
+        while (!competicion.haTerminado()) {
+            salida.println();
+            salida.println(&quot;--- Partida &quot; + (competicion.getPartidasJugadas() + 1) + &quot; ---&quot;);
+            salida.println(competicion.getProponente() + &quot; propone la palabra. &quot;
+                    + competicion.getAdivinador() + &quot;, no mires.&quot;);
+            Partida partida = new Partida(pedirPalabraSecreta());
+            ocultarPantalla();
+            salida.println(competicion.getAdivinador() + &quot; adivina la palabra.&quot;);
+            jugar(partida);
+            competicion.registrarPartida(partida);
+            salida.println(&quot;Marcador: &quot; + competicion.getMarcador());
+        }
+        salida.println();
+        salida.println(&quot;Gana la competicion: &quot; + competicion.getGanador());
+    }
+
+    <span class='comment'>/** Una palabra es valida si tiene al menos dos letras y solo letras. */</span>
+    public static boolean esPalabraValida(String palabra) {
+        if (palabra.length() &lt; 2) {
+            return false;
+        }
+        for (char letra : palabra.toCharArray()) {
+            if (!Character.isLetter(letra)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private String pedirNombre(int numero) {
+        while (true) {
+            salida.print(&quot;Nombre del jugador &quot; + numero + &quot;: &quot;);
+            String nombre = entrada.nextLine().trim();
+            if (!nombre.isEmpty()) {
+                return nombre;
+            }
+            salida.println(&quot;El nombre no puede estar vacio.&quot;);
+        }
+    }
+
+    private String pedirPalabraSecreta() {
+        while (true) {
+            salida.print(&quot;Palabra secreta: &quot;);
+            String palabra = entrada.nextLine().trim();
+            if (esPalabraValida(palabra)) {
+                return palabra;
+            }
+            salida.println(&quot;La palabra debe tener al menos 2 letras y solo letras.&quot;);
+        }
+    }
+
+    private void ocultarPantalla() {
+        for (int i = 0; i &lt; LINEAS_OCULTAR; i++) {
+            salida.println();
+        }
+    }
+</pre></td></tr>
+<tr><td>&nbsp;</td><td><pre>    private void mostrarEstado(Partida partida) {
+        salida.println();
+        salida.println(dibujo.dibujar(partida.getErrores()));
+        salida.println(&quot;Palabra: &quot; + partida.getPalabraOculta());
+        salida.println(&quot;Letras falladas: &quot; + partida.getFalladas());
+        salida.println(&quot;Intentos restantes: &quot; + partida.getIntentosRestantes());
+    }
+
+    private char pedirLetra() {
+        while (true) {
+            salida.print(&quot;Introduce una letra: &quot;);
+            String texto = entrada.nextLine().trim();
+            if (texto.length() == 1 &amp;&amp; Character.isLetter(texto.charAt(0))) {
+                return texto.charAt(0);
+            }
+            salida.println(&quot;Debes escribir una sola letra.&quot;);
+        }
+    }
+
+    private void mostrarResultado(Partida partida) {
+        salida.println();
+        salida.println(dibujo.dibujar(partida.getErrores()));
+        if (partida.haGanado()) {
+            salida.println(&quot;Has ganado! La palabra era: &quot; + partida.getPalabra());
+        } else {
+            salida.println(&quot;Has perdido. La palabra era: &quot; + partida.getPalabra());
+        }
+    }
+}</pre></td></tr>
+</table>
+</DIV>
+
+
+<hr><DIV title="es\uhu\ahorcado\Main.java"><h1><a name='file2'>Modificadas: es\uhu\ahorcado\Main.java</a></h1><table class='locDiff' cellpadding=0 cellspacing=0 border=0>
+<tr><td>&nbsp;</td><td><pre>package es.uhu.ahorcado;
+
+import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {</pre></td></tr>
+<tr><td class='locDelHdr'>&nbsp;</td><td class='locDelBody'><pre>        BancoPalabras banco = new BancoPalabras(new Random());
+        Partida partida = new Partida(banco.elegirPalabra());</pre></td></tr>
+<tr><td>&nbsp;</td><td><pre>        ConsolaJuego consola = new ConsolaJuego(new Scanner(System.in), System.out);</pre></td></tr>
+<tr><td class='locDelHdr'>&nbsp;</td><td class='locDelBody'><pre>        consola.jugar(partida);</pre></td></tr>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>        if (consola.elegirModo() == 1) {
+            BancoPalabras banco = new BancoPalabras(new Random());
+            consola.jugar(new Partida(banco.elegirPalabra()));
+        } else {
+            consola.jugarCompeticion();
+        }</pre></td></tr>
+<tr><td>&nbsp;</td><td><pre>    }
+}</pre></td></tr>
+</table>
+</DIV>
+
+
+<hr><DIV title="es\uhu\ahorcado\Partida.java"><h1><a name='file3'>Modificadas: es\uhu\ahorcado\Partida.java</a></h1><table class='locDiff' cellpadding=0 cellspacing=0 border=0>
+<tr><td>&nbsp;</td><td><pre>package es.uhu.ahorcado;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+<span class='comment'>/** Reglas de una partida. No lee ni escribe por consola. */</span>
+public class Partida {
+
+    public static final int MAX_ERRORES = 6;
+
+    private final String palabra;
+    private final Set&lt;Character&gt; acertadas = new HashSet&lt;&gt;();
+    private final List&lt;Character&gt; falladas = new ArrayList&lt;&gt;();
+
+    public Partida(String palabra) {
+        this.palabra = palabra.toLowerCase();
+    }
+</pre></td></tr>
+<tr><td class='locDelHdr'>&nbsp;</td><td class='locDelBody'><pre>    <span class='comment'>/** Prueba una letra y devuelve true si esta en la palabra. */</span></pre></td></tr>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>    <span class='comment'>/**</span>
+<span class='comment'>     * Prueba una letra y devuelve true si esta en la palabra.</span>
+<span class='comment'>     * Una letra ya probada no suma un nuevo error.</span>
+<span class='comment'>     */</span></pre></td></tr>
+<tr><td>&nbsp;</td><td><pre>    public boolean probarLetra(char letra) {
+        char minuscula = Character.toLowerCase(letra);
+        if (palabra.indexOf(minuscula) &gt;= 0) {
+            acertadas.add(minuscula);
+            return true;
+        }</pre></td></tr>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>        if (!falladas.contains(minuscula)) {</pre></td></tr>
+<tr><td>&nbsp;</td><td><pre>            falladas.add(minuscula);</pre></td></tr>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>        }</pre></td></tr>
+<tr><td>&nbsp;</td><td><pre>        return false;
+    }
+</pre></td></tr>
+<tr><td class='locAddHdr'>&nbsp;</td><td class='locAddBody'><pre>    <span class='comment'>/** Indica si la letra ya se habia probado antes. */</span>
+    public boolean yaProbada(char letra) {
+        char minuscula = Character.toLowerCase(letra);
+        return acertadas.contains(minuscula) || falladas.contains(minuscula);
+    }
+</pre></td></tr>
+<tr><td>&nbsp;</td><td><pre>    <span class='comment'>/** Palabra con las letras acertadas y un guion en el resto de posiciones. */</span>
+    public String getPalabraOculta() {
+        StringBuilder oculta = new StringBuilder();
+        for (char letra : palabra.toCharArray()) {
+            if (oculta.length() &gt; 0) {
+                oculta.append(' ');
+            }
+            oculta.append(acertadas.contains(letra) ? letra : '_');
+        }
+        return oculta.toString();
+    }
+
+    public boolean haGanado() {
+        for (char letra : palabra.toCharArray()) {
+            if (!acertadas.contains(letra)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean haPerdido() {
+        return getErrores() &gt;= MAX_ERRORES;
+    }
+
+    public boolean haTerminado() {
+        return haGanado() || haPerdido();
+    }
+
+    public int getErrores() {
+        return falladas.size();
+    }
+
+    public int getIntentosRestantes() {
+        return MAX_ERRORES - getErrores();
+    }
+
+    public List&lt;Character&gt; getFalladas() {
+        return List.copyOf(falladas);
+    }
+
+    public String getPalabra() {
+        return palabra;
+    }
+}</pre></td></tr>
+</table>
+</DIV>
+
+
+</BODY></HTML>
