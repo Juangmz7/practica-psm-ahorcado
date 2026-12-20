@@ -6,9 +6,12 @@ import java.util.Scanner;
 public class Main {
 
     public static void main(String[] args) {
-        BancoPalabras banco = new BancoPalabras(new Random());
-        Partida partida = new Partida(banco.elegirPalabra());
         ConsolaJuego consola = new ConsolaJuego(new Scanner(System.in), System.out);
-        consola.jugar(partida);
+        if (consola.elegirModo() == 1) {
+            BancoPalabras banco = new BancoPalabras(new Random());
+            consola.jugar(new Partida(banco.elegirPalabra()));
+        } else {
+            consola.jugarCompeticion();
+        }
     }
 }
