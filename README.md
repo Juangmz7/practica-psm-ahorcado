@@ -28,7 +28,7 @@ Cada entrega tiene su milestone y las historias de usuario estan dadas de alta c
 El plan de medicion (E1) esta en [docs/E1_plan_medicion/plan_medicion.pdf](docs/E1_plan_medicion/plan_medicion.pdf).
 El fuente LaTeX esta en la misma carpeta y se compila con `pdflatex plan_medicion.tex` (dos pasadas para el indice).
 
-## Compilar y ejecutar (v1.0)
+## Compilar y ejecutar (v1.1)
 
 Requiere JDK 17. Desde la carpeta raíz del repositorio:
 
@@ -36,6 +36,8 @@ Requiere JDK 17. Desde la carpeta raíz del repositorio:
 javac -encoding UTF-8 -d out src/main/java/es/uhu/ahorcado/*.java
 java -cp out es.uhu.ahorcado.Main
 ```
+
+Al arrancar se elige el modo: `1` contra el sistema o `2` dos jugadores al mejor de cinco partidas (los roles se alternan y quien propone escribe la palabra sin que la vea el adversario). Repetir una letra ya probada no gasta intento.
 
 Las pruebas unitarias (JUnit 5) se ejecutan con Maven, `mvn test`, o desde IntelliJ IDEA.
 
